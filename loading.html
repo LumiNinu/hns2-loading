@@ -1,169 +1,64 @@
-<!doctype html>
-<html lang="ru">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Hide and Seek 2 — Подключение</title>
-  <style>
-    body {
-      margin: 0;
-      color: #fff;
-      background: #080e13;
-      font: 15px Arial, sans-serif;
-    }
-    #background, .shade {
-      position: fixed;
-      top: 0; right: 0; bottom: 0; left: 0;
-    }
-    #background { background: center center / cover no-repeat; }
-    .shade {
-      background: rgba(3, 10, 16, .32);
-      background: linear-gradient(rgba(3,10,16,.65), rgba(3,10,16,.15) 48%, rgba(3,10,16,.92));
-    }
-    header, footer {
-      position: fixed;
-      left: 4%; right: 4%;
-      text-align: center;
-      text-shadow: 0 2px 6px #000;
-    }
-    header { top: 6%; }
-    h1 { margin: 0; }
-    h1 img {
-      display: block;
-      margin: auto;
-      width: auto;
-      height: 28vh;
-      max-height: 260px;
-      max-width: 90%;
-      border: 1px solid #637984;
-      box-shadow: 0 12px 40px #000;
-    }
-    footer { bottom: 9%; }
-    #status, #details {
-      margin: 0 0 10px;
-      overflow: hidden;
-      white-space: nowrap;
-      text-overflow: ellipsis;
-    }
-    #details { color: #cbd9df; font-size: 13px; margin: 8px 0 0; }
-    #blocks { max-width: 520px; margin: auto; font-size: 0; }
-    #blocks span {
-      display: inline-block;
-      vertical-align: middle;
-      width: 3.35%;
-      margin: 0 .4%;
-      height: 12px;
-      background: rgba(158,181,194,.24);
-    }
-    #blocks .filled { background: #9cdeef; box-shadow: 0 0 8px #61a5ba; }
-    #blocks .waiting { animation: pulse 1.5s ease-in-out infinite alternate; }
-    @keyframes pulse { from { opacity: .35; } to { opacity: 1; } }
-    @media (prefers-reduced-motion: reduce) {
-      #blocks .waiting { animation: none; }
-    }
-    #credit {
-      position: fixed;
-      right: 12px;
-      bottom: 8px;
-      color: #cbd9df;
-      font-size: 11px;
-    }
-  </style>
-</head>
-<body>
-  <div id="background" aria-hidden="true"></div>
-  <div class="shade" aria-hidden="true"></div>
+<style>
+  body {
+    margin: 0;
+    background: #101216;
+    color: #eee;
+    font: 14px Tahoma, Arial, sans-serif;
+  }
 
-  <header>
-    <h1>
-      <img alt="Hide and Seek 2"
-           src="https://images.steamusercontent.com/ugc/17147873493882264112/D2097163E17407325902959A7FAB378C644330A7/?imw=512">
-    </h1>
-  </header>
+  #background, .shade {
+    position: fixed;
+    top: 0; right: 0; bottom: 0; left: 0;
+  }
+  #background { background: center / cover no-repeat; }
+  .shade { background: rgba(0, 0, 0, .34); }
 
-  <footer>
-    <p id="status" role="status">Подключение к серверу…</p>
-    <div id="blocks" role="progressbar" aria-label="Скачивание файлов"></div>
-    <p id="details"></p>
-  </footer>
+  header, footer {
+    position: fixed;
+    left: 4%; right: 4%;
+    text-align: center;
+  }
+  header { top: 6%; }
+  h1 { margin: 0; }
+  h1 img {
+    display: block;
+    margin: auto;
+    height: 25vh;
+    max-height: 220px;
+    max-width: 90%;
+  }
+  footer { bottom: 11%; text-shadow: 0 1px 2px #000; }
 
-  <a id="credit"></a>
+  #status, #details {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  #status { margin: 0 0 8px; }
+  #details { margin: 7px 0 0; color: #ddd; font-size: 12px; }
 
-  <script>
-    (function () {
-      // Для своих фонов укажи пути к файлам, например images/bg-1.jpg.
-      var backgrounds = [
-        { url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ea/Bosque_nublado.jpg/1280px-Bosque_nublado.jpg' },
-        {
-          url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7d/Hospital_tonemapped.jpg/960px-Hospital_tonemapped.jpg',
-          credit: 'S-b · CC BY-SA 3.0',
-          source: 'https://commons.wikimedia.org/wiki/File:Hospital_tonemapped.jpg'
-        }
-      ];
+  #blocks {
+    max-width: 380px;
+    margin: auto;
+    padding: 3px 2px;
+    background: rgba(18, 19, 21, .9);
+    font-size: 0;
+  }
+  #blocks span {
+    display: inline-block;
+    vertical-align: middle;
+    width: 3.4%;
+    height: 9px;
+    margin: 0 .35%;
+    background: #3a4045;
+  }
+  #blocks .filled { background: #83b1c8; }
 
-      var background = document.getElementById('background');
-      var credit = document.getElementById('credit');
-      var current = 0;
-
-      function nextBackground() {
-        var scene = backgrounds[current];
-        current = (current + 1) % backgrounds.length;
-        var image = new Image();
-        image.onload = function () {
-          background.style.backgroundImage = 'url("' + scene.url + '")';
-          credit.textContent = scene.credit || '';
-          if (scene.source) credit.href = scene.source;
-          else credit.removeAttribute('href');
-        };
-        image.src = scene.url;
-      }
-
-      nextBackground();
-      if (backgrounds.length > 1) window.setInterval(nextBackground, 8500);
-
-      var status = document.getElementById('status');
-      var details = document.getElementById('details');
-      var bar = document.getElementById('blocks');
-      var blocks = [];
-      var total = null;
-      var needed = null;
-      var map = (/[?&]map=([\w.-]+)/.exec(window.location.search) || [])[1];
-      details.textContent = map || '';
-
-      for (var i = 0; i < 24; i++) {
-        var block = document.createElement('span');
-        bar.appendChild(block);
-        blocks.push(block);
-      }
-
-      function renderProgress() {
-        var known = total > 0 && isFinite(total) && needed !== null && isFinite(needed);
-        var ratio = known ? Math.max(0, Math.min(1, (total - needed) / total)) : 0;
-        var filled = Math.floor(ratio * blocks.length);
-        for (var i = 0; i < blocks.length; i++) {
-          blocks[i].className = known ? (i < filled ? 'filled' : '') : 'waiting';
-        }
-        if (known) bar.setAttribute('aria-valuenow', Math.floor(ratio * 100));
-        else bar.removeAttribute('aria-valuenow');
-      }
-
-      window.GameDetails = function (serverName, serverUrl, mapName) {
-        details.textContent = [serverName, mapName || map].filter(Boolean).join(' · ');
-      };
-      window.SetStatusChanged = function (message) {
-        status.textContent = message || 'Подключение к серверу…';
-      };
-      window.SetFilesTotal = function (value) {
-        total = Number(value);
-        renderProgress();
-      };
-      window.SetFilesNeeded = function (value) {
-        needed = Number(value);
-        renderProgress();
-      };
-
-      renderProgress();
-    }());
-  </script>
-</body>
-</html>
+  #credit {
+    position: fixed;
+    left: 12px;
+    bottom: 8px;
+    color: #ccc;
+    font-size: 11px;
+  }
+</style>
