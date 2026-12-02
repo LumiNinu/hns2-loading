@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hide and Seek 2 — Подключение</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      color: #f7ede3;
+      background: #100d0e radial-gradient(ellipse at 82% 18%, #48201b, #100d0e 65%) fixed;
+      font: 16px/1.5 Arial, sans-serif;
+    }
+    main {
+      width: 88%;
+      max-width: 900px;
+      margin: 10vh auto 5vh;
+      padding: 5vh 6%;
+      border: 1px solid #67423b;
+      border-left: 4px solid #e07756;
+      background: rgba(16, 13, 14, .88);
+    }
+    .accent { color: #ffa686; font-weight: bold; }
+    h1 {
+      font: bold 72px/1 Georgia, serif;
+      margin: 18px 0 12px;
+    }
+    p { margin: 10px 0; overflow-wrap: break-word; word-wrap: break-word; }
+    .muted { color: #c9b8b2; }
+    .loading { margin-top: 30px; }
+    #count { float: right; padding-left: 12px; }
+    progress {
+      display: block;
+      width: 100%;
+      height: 8px;
+      margin: 12px 0;
+      border: 0;
+      background: #362724;
+    }
+    progress::-webkit-progress-bar { background: #362724; }
+    progress::-webkit-progress-value { background: #e07756; }
+    #file {
+      min-height: 1.5em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    aside {
+      margin-top: 24px;
+      padding-top: 12px;
+      border-top: 1px solid #67423b;
+    }
+    @media (max-width: 620px), (max-height: 560px) {
+      main { margin-top: 4vh; padding-top: 3vh; padding-bottom: 3vh; }
+      h1 { font-size: 44px; }
+      .loading { margin-top: 18px; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <div id="server" class="accent">Подключение к серверу</div>
+    <h1>Hide and Seek 2</h1>
+    <p class="muted">Карта <strong id="map">определяется…</strong></p>
+
+    <section class="loading" aria-label="Ход подключения">
+      <span id="count" class="muted"></span>
+      <span id="status" role="status">Ожидаем ответа сервера…</span>
+      <progress id="progress" aria-label="Скачивание файлов"></progress>
+      <p id="file" class="muted"></p>
+    </section>
+
+    <aside>
+      <strong class="accent">Совет выжившим</strong>
+      <p id="tip">Береги выносливость. Когда она закончится, монстр может услышать твоё дыхание.</p>
+    </aside>
+  </main>
+
+  <script>
+    (function () {
+      var total = null;
+      var needed = null;
+      var progress = document.getElementById('progress');
+      var count = document.getElementById('count');
+      var file = document.getElementById('file');
+
+      function updateProgress() {
+        if (total === null || needed === null || total <= 0) {
+          progress.removeAttribute('value');
+          count.textContent = '';
+          return;
+        }
+
+        var downloaded = Math.max(0, Math.min(total, total - needed));
+        progress.max = total;
+        progress.value = downloaded;
+        count.textContent = downloaded + ' / ' + total + ' файлов';
+        if (needed === 0) file.textContent = '';
+      }
+
+      window.GameDetails = function (serverName, serverUrl, mapName) {
+        if (serverName) document.getElementById('server').textContent = serverName;
+        if (mapName) document.getElementById('map').textContent = mapName;
+      };
+
+      window.SetStatusChanged = function (status) {
+        document.getElementById('status').textContent = status;
+      };
+
+      window.SetFilesTotal = function (value) {
+        total = Number(value);
+        updateProgress();
+      };
+
+      window.SetFilesNeeded = function (value) {
+        needed = Number(value);
+        updateProgress();
+      };
+
+      window.DownloadingFile = function (name) {
+        file.textContent = name;
+      };
+
+      var mapParam = /[?&]map=([^&#]+)/.exec(window.location.search);
+      if (mapParam) {
+        try {
+          document.getElementById('map').textContent = decodeURIComponent(mapParam[1]);
+        } catch (error) {
+          // Название карты может прийти позже через GameDetails.
+        }
+      }
+
+      var tips = [
+        'Береги выносливость. Когда она закончится, монстр может услышать твоё дыхание.',
+        'Задания подсвечиваются после начала раунда.',
+        'По умолчанию H включает командную рацию, а N — голосовую связь.'
+      ];
+      var tipIndex = 0;
+      window.setInterval(function () {
+        tipIndex = (tipIndex + 1) % tips.length;
+        document.getElementById('tip').textContent = tips[tipIndex];
+      }, 7000);
+    }());
+  </script>
+</body>
+</html>
