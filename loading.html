@@ -1,64 +1,26 @@
-<style>
-  body {
-    margin: 0;
-    background: #101216;
-    color: #eee;
-    font: 14px Tahoma, Arial, sans-serif;
-  }
-
-  #background, .shade {
-    position: fixed;
-    top: 0; right: 0; bottom: 0; left: 0;
-  }
-  #background { background: center / cover no-repeat; }
-  .shade { background: rgba(0, 0, 0, .34); }
-
-  header, footer {
-    position: fixed;
-    left: 4%; right: 4%;
-    text-align: center;
-  }
-  header { top: 6%; }
-  h1 { margin: 0; }
-  h1 img {
-    display: block;
-    margin: auto;
-    height: 25vh;
-    max-height: 220px;
-    max-width: 90%;
-  }
-  footer { bottom: 11%; text-shadow: 0 1px 2px #000; }
-
-  #status, #details {
-    overflow: hidden;
-    white-space: nowrap;
-    text-overflow: ellipsis;
-  }
-  #status { margin: 0 0 8px; }
-  #details { margin: 7px 0 0; color: #ddd; font-size: 12px; }
-
-  #blocks {
-    max-width: 380px;
-    margin: auto;
-    padding: 3px 2px;
-    background: rgba(18, 19, 21, .9);
-    font-size: 0;
-  }
-  #blocks span {
-    display: inline-block;
-    vertical-align: middle;
-    width: 3.4%;
-    height: 9px;
-    margin: 0 .35%;
-    background: #3a4045;
-  }
-  #blocks .filled { background: #83b1c8; }
-
-  #credit {
-    position: fixed;
-    left: 12px;
-    bottom: 8px;
-    color: #ccc;
-    font-size: 11px;
-  }
-</style>
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fazbear's Hunt — Loading</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="bgA" class="background"></div><div id="bgB" class="background"></div>
+<div class="shade"></div>
+<div class="top"><span class="mark"></span><span id="topText">ПОДКЛЮЧЕНИЕ К СЕРВЕРУ</span><span class="top-rule"></span><span>FH / 5</span></div>
+<main>
+  <div class="identity"><div class="logo-fallback" id="logoFallback">FAZBEAR'S HUNT</div><img src="assets/logo.png" alt="Fazbear's Hunt" style="display:none" onload="this.style.display='block';document.getElementById('logoFallback').style.display='none'" onerror="this.style.display='none'"><div class="identity-line"></div><div id="serverName" class="server-name">Fazbear's Hunt</div></div>
+  <section class="loading" aria-label="Loading status">
+    <div class="heading"><div><div class="eyebrow" id="statusLabel">СТАТУС ПОДКЛЮЧЕНИЯ</div><div id="status" class="status" aria-live="polite">Подключение…</div></div><div class="percent" id="percent">--%</div></div>
+    <div id="progress" class="track indeterminate" role="progressbar" aria-label="File download progress" aria-valuemin="0" aria-valuemax="100"><div id="fill" class="fill"></div></div>
+    <div class="details"><span id="fileCount">Ожидание данных сервера</span><span id="fileName"></span></div>
+    <div class="metadata"><div><span class="meta-label" id="mapLabel">КАРТА</span><span class="meta-value" id="mapName">—</span></div><div><span class="meta-label" id="slotsLabel">МЕСТ НА СЕРВЕРЕ</span><span class="meta-value" id="slots">—</span></div><div><span class="meta-label" id="modeLabel">РЕЖИМ</span><span class="meta-value" id="mode">Fazbear's Hunt</span></div></div>
+  </section>
+  <footer><span id="foot">Не отключайтесь во время загрузки контента.</span><span id="bgCredit" class="credit"></span></footer>
+</main>
+<script src="assets/backgrounds.js"></script>
+<script src="loading.js"></script>
+</body>
+</html>
